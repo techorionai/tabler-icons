@@ -1,5 +1,40 @@
 # @tabler/icons-react
 
+## 3.55.0
+
+### Patch Changes
+
+- [#1804](https://github.com/tabler/tabler-icons/pull/1804) [`d9ba2c9`](https://github.com/tabler/tabler-icons/commit/d9ba2c90f361c9eeb7ae761db0b738678e8acad8) - Fixed icon aliases not resolving in `icons/*` imports of `@tabler/icons-react`, `icons-preact`, `icons-vue`, `icons-astro` and `icons-angular`.
+- Updated dependencies [[`a4b20d8`](https://github.com/tabler/tabler-icons/commit/a4b20d8a8238bf9a8695159eae02e1724e1a1f7a), [`273b383`](https://github.com/tabler/tabler-icons/commit/273b383392db26a84eca0046df405c438fae47fa), [`d000a7c`](https://github.com/tabler/tabler-icons/commit/d000a7c4df32b0da38454ffa597d992699ae59de)]:
+  - @tabler/icons@3.55.0
+
+## 3.54.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @tabler/icons@3.54.0
+
+## 3.53.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @tabler/icons@3.53.0
+
+## 3.52.0
+
+### Minor Changes
+
+- [#1723](https://github.com/tabler/tabler-icons/pull/1723) [`1b42da3`](https://github.com/tabler/tabler-icons/commit/1b42da3c761a813f1e0b0325078c077b327f580b) - Add typed `@tabler/icons-react/icons-list` and `@tabler/icons-react/dynamic-imports` entry points, and fix `dynamic-imports`, whose loaders imported non-existent `./icons/*.ts` files instead of the built `.mjs` modules. The `icons` and `iconsList` namespaces exported from the main entry are now marked `@deprecated` in favour of these entries and per-icon imports; they keep working and will be removed in the next major version.
+
+- [#1722](https://github.com/tabler/tabler-icons/pull/1722) [`8cb1ff4`](https://github.com/tabler/tabler-icons/commit/8cb1ff4ececd975ea8ffac02dfcca18195436921) - Added `/* @__PURE__ */` annotations, an `exports` map and typed `@tabler/icons-react/icons/*` per-icon imports.
+
+### Patch Changes
+
+- Updated dependencies [[`e45f1c1`](https://github.com/tabler/tabler-icons/commit/e45f1c1d0cdc8d033a7143fb19dd3c437a79152d)]:
+  - @tabler/icons@3.52.0
+
 ## 3.51.0
 
 ### Patch Changes

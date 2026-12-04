@@ -1,6 +1,6 @@
 {
   "name": "@tabler/icons-astro",
-  "version": "3.51.0",
+  "version": "3.55.0",
   "license": "MIT",
   "author": "codecalm",
   "description": "A set of free MIT-licensed high-quality SVG icons for you to use in your web projects.",
@@ -63,7 +63,8 @@
     "clean": "find dist -mindepth 1 -delete 2>/dev/null; rm -rf dist && find . ! -name '.gitkeep' -path '*/src/icons/*' -exec rm -rf {} +",
     "test": "vitest run",
     "typecheck": "tsc",
-    "imports-check": "attw $(npm pack)"
+    "imports-check": "attw $(npm pack)",
+    "smoke-test": "node ../../.build/smoke-test-package.mjs"
   },
   "dependencies": {
     "@tabler/icons": "workspace:"

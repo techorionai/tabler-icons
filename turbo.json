@@ -24,6 +24,7 @@
         "../../aliases.json",
         "../../.build/**",
         "!../../.build/**/*.test.mjs",
+        "!../../.build/package-contract.snapshot.json",
         "../../LICENSE",
         "../../tsconfig.base.json"
       ]
@@ -42,6 +43,9 @@
       "dependsOn": ["build", "^build"]
     },
     "imports-check": {
+      "dependsOn": ["build", "^build"]
+    },
+    "smoke-test": {
       "dependsOn": ["build", "^build"]
     }
   }

@@ -1,6 +1,6 @@
 {
   "name": "@tabler/icons-angular",
-  "version": "3.51.0",
+  "version": "3.55.0",
   "license": "MIT",
   "description": "A set of free MIT-licensed high-quality SVG icons for you to use in your Angular projects.",
   "homepage": "https://tabler.io/icons",
@@ -34,40 +34,66 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "pnpm run clean && pnpm run copy:license && pnpm run build:icons && pnpm run typecheck && pnpm run build:ng && pnpm run build:strip-source-maps",
+    "build": "pnpm run clean && pnpm run copy:license && pnpm run build:icons && pnpm run typecheck && pnpm run build:ng && pnpm run build:subpaths && pnpm run build:strip-source-maps",
     "build:icons": "node build.mjs",
     "build:ng": "ng build --configuration=production",
+    "build:subpaths": "rollup -c ./rollup.config.mjs",
     "build:strip-source-maps": "node strip-source-maps.mjs",
     "copy:license": "cp ../../LICENSE ./LICENSE",
     "clean": "rm -rf dist && find src/icons -mindepth 1 ! -name '.gitkeep' -delete",
     "typecheck": "tsc",
     "test": "ng test --no-watch --no-progress --browsers=ChromeHeadlessTest",
-    "test:watch": "ng test"
+    "test:watch": "ng test",
+    "smoke-test": "node ../../.build/smoke-test-package.mjs"
   },
   "main": "./dist/fesm2022/tabler-icons-angular.mjs",
   "module": "./dist/fesm2022/tabler-icons-angular.mjs",
   "types": "./dist/types/tabler-icons-angular.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/tabler-icons-angular.d.ts",
+      "default": "./dist/fesm2022/tabler-icons-angular.mjs"
+    },
+    "./icons/*": {
+      "types": "./dist/esm/icon.d.mts",
+      "default": "./dist/esm/icons/*.mjs"
+    },
+    "./icons-list": {
+      "types": "./dist/esm/icons-list.d.mts",
+      "default": "./dist/esm/icons-list.mjs"
+    },
+    "./dynamic-imports": {
+      "types": "./dist/esm/dynamic-imports.d.mts",
+      "default": "./dist/esm/dynamic-imports.mjs"
+    },
+    "./dist/*": {
+      "default": "./dist/*"
+    },
+    "./package.json": {
+      "default": "./package.json"
+    }
+  },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^21.1.2",
-    "@angular/animations": "^21.1.1",
-    "@angular/cli": "^21.1.2",
-    "@angular/common": "^21.2.20",
-    "@angular/compiler": "^21.2.20",
-    "@angular/compiler-cli": "^21.1.1",
-    "@angular/core": "^21.2.20",
-    "@angular/platform-browser": "^21.1.1",
-    "@angular/platform-browser-dynamic": "^21.1.1",
-    "@types/jasmine": "~5.1.0",
-    "jasmine-core": "~5.1.0",
-    "karma": "~6.4.0",
+    "@angular-devkit/build-angular": "^22.3.0",
+    "@angular/animations": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-browser-dynamic": "^22.3.0",
+    "@types/jasmine": "~5.1.15",
+    "jasmine-core": "~5.1.2",
+    "karma": "~6.4.4",
     "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
+    "karma-coverage": "~2.2.1",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.3.0",
-    "ng-packagr": "^21.1.0",
-    "tslib": "^2.8.1",
+    "ng-packagr": "^22.3.0",
+    "tslib": "^2.9.1",
     "typescript": "catalog:",
-    "zone.js": "~0.14.10"
+    "zone.js": "~0.16.3"
   },
   "peerDependencies": {
     "@angular/common": ">=21.0.0",

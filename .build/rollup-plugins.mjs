@@ -3,6 +3,7 @@ import license from 'rollup-plugin-license';
 import esbuild from 'rollup-plugin-esbuild';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import path from 'path';
+import { getAliases, toPascalCase } from './helpers.mjs';
 
 /**
  * For the declaration bundle only: resolve the icons index and the aliases to
@@ -30,7 +31,86 @@ export const iconsDts = (srcDir = 'src') => {
   };
 };
 
-const getRollupPlugins = (pkg, minify) => {
+/** Declarations of the `icons-list` entry: the names of all icons. */
+export const iconsListDts = `\
+/** Names of all icons, e.g. \`home\` or \`home-filled\`. */
+declare const iconsList: string[];
+export default iconsList;
+`;
+
+/**
+ * For the declaration bundle: tag the namespaces re-exported from the main
+ * entry as `@deprecated` (`export * as` cannot carry JSDoc through the bundle,
+ * so the tags are added to the bundled namespaces), and emit the declaration
+ * files of the subpath entries next to it.
+ *
+ * @param {object} options
+ * @param {Record<string, string>} [options.deprecatedNamespaces] deprecation
+ *   message by namespace name; a namespace missing from the bundle is an error
+ * @param {Record<string, string>} [options.files] source by file name,
+ *   relative to the output directory
+ */
+export const subpathsDts = ({ deprecatedNamespaces = {}, files = {} }) => ({
+  name: 'subpaths-dts',
+  renderChunk(code) {
+    if (Object.keys(deprecatedNamespaces).length === 0) {
+      return null;
+    }
+    for (const [namespace, message] of Object.entries(deprecatedNamespaces)) {
+      const declaration = `declare namespace ${namespace} {`;
+      if (!code.includes(declaration)) {
+        this.error(`Namespace "${namespace}" not found in the declaration bundle`);
+      }
+      code = code.replace(declaration, `/** @deprecated ${message} */\n${declaration}`);
+    }
+    return { code, map: null };
+  },
+  generateBundle() {
+    for (const [fileName, source] of Object.entries(files)) {
+      this.emitFile({ type: 'asset', fileName, source });
+    }
+  },
+});
+
+/**
+ * Emits a module per alias next to the icon modules, so the `icons/*` subpath
+ * of the `exports` map resolves for alias names too. The main entry re-exports
+ * aliases straight from the canonical icon module, so with `preserveModules`
+ * they get no file of their own.
+ *
+ * @param {object} [options]
+ * @param {'pascal' | 'kebab'} [options.moduleNaming] file names of the icon
+ *   modules (same as `moduleNaming` of `buildJsIcons`)
+ * @param {string} [options.extension] extension of the emitted icon modules
+ */
+export const aliasModules = ({ moduleNaming = 'pascal', extension = 'mjs' } = {}) => {
+  const moduleName = (name) => (moduleNaming === 'pascal' ? `Icon${toPascalCase(name)}` : name);
+
+  return {
+    name: 'alias-modules',
+    generateBundle(_options, bundle) {
+      for (const [from, to] of Object.entries(getAliases())) {
+        const target = `${moduleName(to)}.${extension}`;
+        const fileName = `icons/${moduleName(from)}.${extension}`;
+
+        if (!bundle[`icons/${target}`]) {
+          this.error(`Alias "${from}" points to "${to}", which has no icon module in the bundle`);
+        }
+        if (bundle[fileName]) {
+          this.error(`Alias "${from}" would overwrite the icon module "${fileName}"`);
+        }
+
+        this.emitFile({
+          type: 'asset',
+          fileName,
+          source: `export * from './${target}';\nexport { default } from './${target}';\n`,
+        });
+      }
+    },
+  };
+};
+
+const getRollupPlugins = (pkg, minify, plugins = []) => {
   return [
     esbuild({
       minify,
@@ -49,6 +129,7 @@ See the LICENSE file in the root directory of this source tree.`,
       sourcemap: false,
       filename: `stats/${pkg.name}${minify ? '-min' : ''}.html`,
     }),
+    ...plugins,
   ].filter(Boolean);
 };
 
@@ -66,10 +147,11 @@ export const getRollupConfig = (pkg, outputFileName, bundles, globals) => {
         outputFile,
         external = [],
         paths,
+        plugins,
       }) => {
         return inputs.map((input) => ({
           input,
-          plugins: getRollupPlugins(pkg, minify),
+          plugins: getRollupPlugins(pkg, minify, plugins),
           external: [...Object.keys(globals), ...external],
           output: {
             name: pkg.name,
